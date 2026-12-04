@@ -26,16 +26,13 @@ pub fn part_2(input: &str) -> i64 {
     let map: Vec<Vec<bool>> = input.lines().map(|l| l.chars().map(|c| c == '#').collect()).collect();
     let height = map.len();
     let width = map[0].len();
-    let get_cell = |x: i32, y: i32| {
+    let has_tree = |x: i32, y: i32| {
         if x < 0 || y < 0 {
-            return None;
+            return false;
         }
         let x = x as usize;
         let y = y as usize;
-        if x >= width || y >= height {
-            return None;
-        }
-        Some(map[y][x])
+        map.get(y).and_then(|row| row.get(x).cloned()).unwrap_or(false)
     };
     let mut squares = 0;
     for y in 0..height {
@@ -52,12 +49,12 @@ pub fn part_2(input: &str) -> i64 {
                     let dy = (y2 - y) as i32;
                     let x3 = x2 as i32 - dy;
                     let y3 = y2 as i32 + dx;
-                    if !matches!(get_cell(x3, y3), Some(true)) {
+                    if !has_tree(x3, y3) {
                         continue;
                     }
                     let x4 = x3 - dx;
                     let y4 = y3 - dy;
-                    if !matches!(get_cell(x4, y4), Some(true)) {
+                    if !has_tree(x4, y4) {
                         continue;
                     }
                     squares += 1;
