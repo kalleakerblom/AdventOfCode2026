@@ -1,18 +1,16 @@
 fn calc_inst_count(barcode: &str) -> usize {
     let barcode = barcode.as_bytes();
     'outer: for ins_count in 1.. {
-        let mut instructions = vec![None; ins_count];
+        let mut instructions: Vec<Option<u8>> = vec![None; ins_count];
         for chunk in barcode.chunks(ins_count) {
-            for i in 0..chunk.len() {
-                if chunk[i] == b'?' {
+            for (ins, bar) in instructions.iter_mut().zip(chunk.iter()) {
+                if *bar == b'?' || *ins == Some(*bar) {
                     continue;
                 }
-                if let Some(ins) = instructions[i] {
-                    if ins != chunk[i] {
-                        continue 'outer; //doesn't match barcode, try longer instruction
-                    }
+                if ins.is_none() {
+                    *ins = Some(*bar) // lock in instruction
                 } else {
-                    instructions[i] = Some(chunk[i]);
+                    continue 'outer; //instruction doesn't match barcode, try longer instruction
                 }
             }
         }
@@ -46,8 +44,8 @@ mod tests {
     }
     #[test]
     fn example04_part2() {
-        let input = "rro???g?g?????r???????g???yy?v?o???vb?g???y??v?or????r?o????????r??v?r";
-        assert_eq!(part_2(input), 16);
+        let input = fs::read_to_string("input/example04_part2").unwrap();
+        assert_eq!(part_2(&input), 16);
     }
     #[test]
     fn day04_part2() {
